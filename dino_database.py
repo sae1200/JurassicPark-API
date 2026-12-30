@@ -17,6 +17,7 @@ def get_connection():
 def initialize_database():
     """Creates the table schema for a Dinosaur. Only needs to be run on database setup/creation."""
     conn = get_connection()
+    # ======== Init Dinos ========
     conn.execute("""
         CREATE TABLE IF NOT EXISTS dinos (
             dId INTEGER PRIMARY KEY,
@@ -25,6 +26,26 @@ def initialize_database():
             dWeightKg FLOAT NOT NULL CHECK (dWeightKg >= 0)
         )
     """)
+    # ======== Init Users ========
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            uId INTEGER PRIMARY KEY,
+            uName TEXT NOT NULL,
+            uPassHash TEXT NOT NULL,
+            uRole TEXT NOT NULL
+        )
+    """)
+    # ======== Init Sessions ========
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS sessions (
+            sId INTEGER PRIMARY KEY,
+            uId INTEGER NOT NULL,
+            sHash TEXT NOT NULL,
+            sExp INTEGER NOT NULL,
+            FOREIGN KEY (uId) REFERENCES users(uId)
+        )
+    """)
+    # ======== Cleanup Connection ========
     conn.commit()
     conn.close()
 
@@ -32,6 +53,7 @@ def initialize_database():
 def seed_database():
     """Clears any existing data, then populates the 'dinos' table with default entries."""
     conn = get_connection()
+    # ======== Seed Dinos ========
     conn.execute("DELETE FROM dinos")
     dinos = [
         ("Tabitha", "Tyrannosaurus rex", 6598.10),
@@ -44,6 +66,19 @@ def seed_database():
         INSERT OR IGNORE INTO dinos (dName, dSpecies, dWeightKg)
         VALUES (?, ?, ?)
     """, dinos)
+    # ======== Seed Users ========
+    conn.execute("DELETE FROM users")
+    users = [
+        ("Owen Grady", "38EF98FH", "Zookeeper"),
+        ("Dr. Ian Malcom", "948GH384", "Admin")
+    ]
+    conn.executemany("""
+        INSERT OR IGNORE INTO users (uName, uPassHash, uRole)
+        VALUES (?, ?, ?)
+    """, users)
+    # ======== Clear Sessions ========
+    conn.execute("DELETE FROM sessions")
+    # ======== Cleanup Connection ========
     conn.commit()
     conn.close()
 
@@ -133,13 +168,32 @@ def delete_dino(dId):
     return True
 
 
+def get_all_users():
+    """Returns all User records in the 'users' table."""
+    conn = get_connection()
+    rows = conn.execute(
+        "SELECT * FROM users"
+    ).fetchall()
+    conn.close()
+
+    return [dict(row) for row in rows]
+
+
 def main():
     """Re-initialize and seed the database, clearing any pre-existing data"""
     initialize_database()
     seed_database()
+
+    print("======== Dinos ========")
     dinos = get_all_dinos()
     for dino in dinos:
         print(dino)
+    print("======== Users ========")
+    users = get_all_users()
+    for user in users:
+        print(user)
+    print("======== Sessions ========")
+    print("None")
 
 if __name__ == "__main__":
     main()
