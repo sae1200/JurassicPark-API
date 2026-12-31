@@ -18,14 +18,16 @@ class LoginForm:
 
 
 def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme)):
+    """Checks the if the provided session token is valid."""
     token = credentials.credentials
     user = auth.get_user_by_session_token(token)
-    if not user: # Check if the user is logged in
+    if not user:
         raise HTTPException(401, detail="Invalid or expired token")
     return user
 
 
 def get_admin_user(user = Depends(get_current_user)):
-    if user["uRole"] != "Admin": # Check if the user is an admin
+    """Checks if the user has 'admin' permissions."""
+    if user["uRole"] != "Admin":
         raise HTTPException(403, detail="Admin privileges required")
     return user

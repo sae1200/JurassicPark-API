@@ -1,5 +1,4 @@
 from fastapi import APIRouter, HTTPException, Depends
-from fastapi.security import HTTPAuthorizationCredentials
 
 from auth_dependencies import get_current_user, LoginForm
 from models.users import User, AuthUser, SessionToken

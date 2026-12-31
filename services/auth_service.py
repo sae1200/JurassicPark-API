@@ -19,16 +19,17 @@ def verify_password(pWord: str, pHash: str):
 
 
 def get_all_users():
+    """Returns all users in the database."""
     return ddb.get_all_users()
 
 
 def add_user(uName: str, uPassStr: str, uRole: str):
-    """ Checks whether username is taken, hashes password, creates the user, then assigns role """
+    """Checks whether username is taken, hashes password, creates the user, then assigns role."""
     if ddb.get_user_by_name(uName):
         return False # Duplicate name
 
     uPassHash = hash_password(uPassStr)
-    new_id = ddb.add_user(uName, uPassHash, uRole) # TODO: implement role selection
+    new_id = ddb.add_user(uName, uPassHash, uRole)
 
     if not new_id:
         return None # Unable to create
