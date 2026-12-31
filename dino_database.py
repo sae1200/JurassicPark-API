@@ -30,7 +30,7 @@ def initialize_database():
     conn.execute("""
         CREATE TABLE IF NOT EXISTS users (
             uId INTEGER PRIMARY KEY,
-            uName TEXT NOT NULL,
+            uName TEXT NOT NULL UNIQUE,
             uPassHash TEXT NOT NULL,
             uRole TEXT NOT NULL
         )
@@ -40,7 +40,7 @@ def initialize_database():
         CREATE TABLE IF NOT EXISTS sessions (
             sId INTEGER PRIMARY KEY,
             uId INTEGER NOT NULL,
-            sHash TEXT NOT NULL,
+            sHash TEXT NOT NULL UNIQUE,
             sExp INTEGER NOT NULL,
             FOREIGN KEY (uId) REFERENCES users(uId)
         )
@@ -177,6 +177,94 @@ def get_all_users():
     conn.close()
 
     return [dict(row) for row in rows]
+
+
+def get_user_by_id(uId):
+    """Returns a single User from the 'users' table with matching ID."""
+    conn = get_connection()
+    row = conn.execute(
+        "SELECT * FROM users WHERE uId = ?",
+        (uId,)
+    ).fetchone()
+    conn.close()
+
+    return dict(row) if row else None
+
+
+def get_user_by_name(uName):
+    """Returns a single User from the 'users' table with matching Username."""
+    conn = get_connection()
+    row = conn.execute(
+        "SELECT * FROM users WHERE uName = ?",
+        (uName,)
+    ).fetchone()
+    conn.close()
+
+    return dict(row) if row else None
+
+
+# TODO: Make sure username is unique, and somehow implement role selection
+def add_user(new_user):
+    """Adds a new user to the 'users' table, and returns its unique ID."""
+    try:
+        conn = get_connection()
+        cursor = conn.execute(
+            """INSERT INTO users (uName, uPassHash, uRole)
+            VALUES (?, ?, ?)""",
+            (new_user.uName, new_user.uPassHash, new_user.uRole)
+        )
+        conn.commit()
+
+        return cursor.lastrowid
+
+    finally:
+        conn.close()
+
+
+def add_session(uId, sHash, sExp):
+    """Adds a new session to the 'sessions' table, and returns its unique ID."""
+    try:
+        conn = get_connection()
+        cursor = conn.execute(
+            """INSERT INTO sessions (uId, sHash, sExp)
+            VALUES (?, ?, ?)""",
+            (uId, sHash, sExp)
+        )
+        conn.commit()
+
+        return cursor.lastrowid
+
+    finally:
+        conn.close()
+
+
+def get_session_by_hash(sHash):
+    """Returns a single Session from the 'sessions' table with matching Session Hash."""
+    conn = get_connection()
+    row = conn.execute(
+        "SELECT * FROM sessions WHERE sHash = ?",
+        (sHash,)
+    ).fetchone()
+    conn.close()
+
+    return dict(row) if row else None   
+
+
+def delete_session(sHash):
+    """Removes a sessions from the sessions table, from matching Hash"""
+    if not get_session_by_hash(sHash): # does dino exist?
+        return False
+
+    conn = get_connection()
+    conn.execute(
+        """DELETE FROM sessions
+        WHERE sHash = (?)""",
+        (sHash,)
+    )
+    conn.commit()
+    conn.close()
+
+    return True
 
 
 def main():
