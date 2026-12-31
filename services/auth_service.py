@@ -35,17 +35,33 @@ def add_user(uName: str, uPassStr: str, uRole: str):
     return ddb.get_user_by_id(new_id)
 
 
-def authenticate_user(login: AuthUser):
+def authenticate_user(uName: str, uPassStr: str):
     """ Authenticates a user by their password """
-    user = ddb.get_user_by_name(login.uName)
+    user = ddb.get_user_by_name(uName)
     if not user:
         return False # Unknown username
 
-    login_pwrd = hash_password(login.uPassString)
-    if not login_pwrd == user.pHash:
+    if not verify_password(uPassStr, user["uPassHash"]):
         return None # Incorrect Password
 
-    return True
+    return user
+
+
+def add_session(uId: int):
+    token = secrets.token_urlsafe(32)
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+    expires_at = datetime.now(timezone.utc) + timedelta(minutes=30)
+    ddb.add_session(uId, token_hash, expires_at.isoformat())
+    return token
+
+
+def get_user_by_session_token(token: str):
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+    session = ddb.get_session_by_hash(token_hash)
+    if not session: # session not found
+        return None
+    # TODO: check session expiration
+    return ddb.get_user_by_id(session["uId"])
 
 
 def seed_users():

@@ -9,6 +9,11 @@ class User(BaseModel):
     uRole: str = Field(min_length=1)
 
 class AuthUser(BaseModel):
-    """Pydantic model for a login attempt"""
+    """Pydantic model for a login attempt & new username"""
     uName: str = Field(min_length=1)
     uPassString: str = Field(min_length=1)
+
+class SessionToken(BaseModel):
+    """Pydantic model for a session token"""
+    access_token: str
+    token_type: str = "bearer"

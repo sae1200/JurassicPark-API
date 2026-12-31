@@ -1,5 +1,6 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 
+from auth_dependencies import get_current_user
 from models.dinos import Dino, NewDino, PatchDino
 import services.dino_service as ds
 
@@ -55,7 +56,7 @@ async def patch_dino(dId: int, dino_changes: PatchDino):
 
 
 @router.delete("/{dId}")
-async def delete_dino(dId:int):
+async def delete_dino(dId:int, user = Depends(get_current_user)):
     """DELETE: Removes an existing dinosaur record from the database."""
     result = ds.delete_dino(dId)
     if not result:

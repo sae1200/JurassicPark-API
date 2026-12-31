@@ -1,0 +1,27 @@
+from fastapi import Depends, HTTPException, Form
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+
+import services.auth_service as auth
+
+
+bearer_scheme = HTTPBearer()
+
+
+class LoginForm:
+    def __init__(self, username: str = Form(), password: str = Form()):
+        self.username = username
+        self.password = password
+
+
+def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme)):
+    token = credentials.credentials
+    user = auth.get_user_by_session_token(token)
+    if not user: # Check if the user is logged in
+        raise HTTPException(401, detail="Invalid or expired token")
+    return user
+
+
+def get_admin_user(user = Depends(get_current_user)):
+    if user["uRole"] != "admin": # Check if the user is an admin
+        raise HTTPException(403, detail="Admin privileges required")
+    return user
