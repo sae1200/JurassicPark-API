@@ -1,5 +1,5 @@
-from dino_app.models.dinos import NewDino, PatchDino
-from dino_app import dino_database as ddb
+from models.dinos import NewDino, PatchDino
+import dino_database as ddb
 
 
 def get_all_dinos():

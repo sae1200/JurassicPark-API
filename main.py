@@ -5,7 +5,9 @@
     Author: Sam Ellis | sae1200@rit.edu """
 from fastapi import FastAPI
 
-from dino_app.routers import dino_router
+from routers import dino_router
+from routers import user_router
 
 app = FastAPI(title="JurassicPark API")
 app.include_router(dino_router.router)
+app.include_router(user_router.router)

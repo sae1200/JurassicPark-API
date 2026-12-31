@@ -1,4 +1,4 @@
-from models.users import User, NewUser, AuthUser
+from models.users import User, AuthUser
 import dino_database as ddb
 
 from datetime import datetime, timedelta, timezone
@@ -16,6 +16,10 @@ def hash_password(pWord: str):
 
 def verify_password(pWord: str, pHash: str):
     return pass_hash.verify(pWord, pHash)
+
+
+def get_all_users():
+    return ddb.get_all_users()
 
 
 def add_user(uName: str, uPassStr: str, uRole: str):

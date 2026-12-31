@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 
-from dino_app.models.dinos import Dino, NewDino, PatchDino
-import dino_app.services.dino_service as ds
+from models.dinos import Dino, NewDino, PatchDino
+import services.dino_service as ds
 
 
 router = APIRouter(
