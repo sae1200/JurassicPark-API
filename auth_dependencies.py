@@ -1,3 +1,7 @@
+""" After logging in, the API generates a session token and returns it to the client. 
+    Swagger UI allows me to provide that token through its Authorize feature. 
+    It then automatically includes the token in subsequent requests to protected endpoints."""
+
 from fastapi import Depends, HTTPException, Form
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 

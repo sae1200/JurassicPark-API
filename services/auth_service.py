@@ -55,12 +55,21 @@ def add_session(uId: int):
     return token
 
 
+def logout_user(uId: int):
+    return ddb.delete_sessions_by_uid(uId)
+
+
 def get_user_by_session_token(token: str):
     token_hash = hashlib.sha256(token.encode()).hexdigest()
     session = ddb.get_session_by_hash(token_hash)
     if not session: # session not found
         return None
-    # TODO: check session expiration
+
+    expires_at = datetime.fromisoformat(session["sExp"])
+    if datetime.now(timezone.utc) >= expires_at:
+        ddb.delete_session(session["sHash"])
+        return False # session has expired
+    
     return ddb.get_user_by_id(session["uId"])
 
 

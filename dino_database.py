@@ -254,7 +254,7 @@ def get_session_by_hash(sHash):
 
 
 def delete_session(sHash):
-    """Removes a sessions from the sessions table, from matching Hash"""
+    """Removes a sessions from the sessions table, from matching Hash."""
     if not get_session_by_hash(sHash): # does session exist?
         return False
 
@@ -263,6 +263,20 @@ def delete_session(sHash):
         """DELETE FROM sessions
         WHERE sHash = (?)""",
         (sHash,)
+    )
+    conn.commit()
+    conn.close()
+
+    return True
+
+
+def delete_sessions_by_uid(uId):
+    """Removes all sessions belonging to a particular user."""
+    conn = get_connection()
+    conn.execute(
+        """DELETE FROM sessions
+        WHERE uId = (?)""",
+        (uId,)
     )
     conn.commit()
     conn.close()
