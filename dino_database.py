@@ -15,7 +15,9 @@ def get_connection():
 
 
 def initialize_database():
-    """Creates the table schema for a Dinosaur. Only needs to be run on database setup/creation."""
+    """ Creates schema for all tables. 
+        Only needs to be run on database setup/creation.
+        WARNING: Deletes all pre-existing data """
     conn = get_connection()
     # ======== Init Dinos ========
     conn.execute("""
@@ -26,6 +28,7 @@ def initialize_database():
             dWeightKg FLOAT NOT NULL CHECK (dWeightKg >= 0)
         )
     """)
+    conn.execute("DELETE FROM dinos")
     # ======== Init Users ========
     conn.execute("""
         CREATE TABLE IF NOT EXISTS users (
@@ -35,6 +38,7 @@ def initialize_database():
             uRole TEXT NOT NULL
         )
     """)
+    conn.execute("DELETE FROM users")
     # ======== Init Sessions ========
     conn.execute("""
         CREATE TABLE IF NOT EXISTS sessions (
@@ -45,16 +49,16 @@ def initialize_database():
             FOREIGN KEY (uId) REFERENCES users(uId)
         )
     """)
+    conn.execute("DELETE FROM sessions")
     # ======== Cleanup Connection ========
     conn.commit()
     conn.close()
 
 
-def seed_database():
+def seed_dinos():
     """Clears any existing data, then populates the 'dinos' table with default entries."""
     conn = get_connection()
     # ======== Seed Dinos ========
-    conn.execute("DELETE FROM dinos")
     dinos = [
         ("Tabitha", "Tyrannosaurus rex", 6598.10),
         ("Trichael", "Triceratops horridus", 7225.62),
@@ -66,18 +70,18 @@ def seed_database():
         INSERT OR IGNORE INTO dinos (dName, dSpecies, dWeightKg)
         VALUES (?, ?, ?)
     """, dinos)
-    # ======== Seed Users ========
-    conn.execute("DELETE FROM users")
-    users = [
-        ("Owen Grady", "38EF98FH", "Zookeeper"),
-        ("Dr. Ian Malcom", "948GH384", "Admin")
-    ]
-    conn.executemany("""
-        INSERT OR IGNORE INTO users (uName, uPassHash, uRole)
-        VALUES (?, ?, ?)
-    """, users)
-    # ======== Clear Sessions ========
-    conn.execute("DELETE FROM sessions")
+    # # ======== Seed Users ========
+    # conn.execute("DELETE FROM users")
+    # users = [
+    #     ("Owen Grady", "38EF98FH", "Zookeeper"),
+    #     ("Dr. Ian Malcom", "948GH384", "Admin")
+    # ]
+    # conn.executemany("""
+    #     INSERT OR IGNORE INTO users (uName, uPassHash, uRole)
+    #     VALUES (?, ?, ?)
+    # """, users)
+    # # ======== Clear Sessions ========
+    # conn.execute("DELETE FROM sessions")
     # ======== Cleanup Connection ========
     conn.commit()
     conn.close()
@@ -203,15 +207,14 @@ def get_user_by_name(uName):
     return dict(row) if row else None
 
 
-# TODO: Make sure username is unique, and somehow implement role selection
-def add_user(new_user):
+def add_user(uName, uPassHash, uRole):
     """Adds a new user to the 'users' table, and returns its unique ID."""
     try:
         conn = get_connection()
         cursor = conn.execute(
             """INSERT INTO users (uName, uPassHash, uRole)
             VALUES (?, ?, ?)""",
-            (new_user.uName, new_user.uPassHash, new_user.uRole)
+            (uName, uPassHash, uRole)
         )
         conn.commit()
 
@@ -252,7 +255,7 @@ def get_session_by_hash(sHash):
 
 def delete_session(sHash):
     """Removes a sessions from the sessions table, from matching Hash"""
-    if not get_session_by_hash(sHash): # does dino exist?
+    if not get_session_by_hash(sHash): # does session exist?
         return False
 
     conn = get_connection()
@@ -265,23 +268,3 @@ def delete_session(sHash):
     conn.close()
 
     return True
-
-
-def main():
-    """Re-initialize and seed the database, clearing any pre-existing data"""
-    initialize_database()
-    seed_database()
-
-    print("======== Dinos ========")
-    dinos = get_all_dinos()
-    for dino in dinos:
-        print(dino)
-    print("======== Users ========")
-    users = get_all_users()
-    for user in users:
-        print(user)
-    print("======== Sessions ========")
-    print("None")
-
-if __name__ == "__main__":
-    main()
