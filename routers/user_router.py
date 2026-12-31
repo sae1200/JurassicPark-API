@@ -1,11 +1,8 @@
 from fastapi import APIRouter, HTTPException, Depends
-from fastapi.security import OAuth2PasswordRequestForm
-
-from models.users import User, AuthUser, SessionToken
-import services.auth_service as auth
 
 from auth_dependencies import get_current_user, LoginForm
-
+from models.users import User, AuthUser, SessionToken
+import services.auth_service as auth
 
 router = APIRouter(
     prefix="/auth",
@@ -40,8 +37,8 @@ async def login_user(login_data: LoginForm = Depends()):
     """Send a login request. Provide a valid username/password combo.
        Server will return a session token that can be used to authenticate requests
        \nSEEDED LOGINS FOR DEMO:\n
-       username: Owen Grady\t\tpassword: pass1\n
-       username: Dr. Ian Malcom\t\tpassword: pass2"""
+       username: Owen Grady\t\tpassword: pass1\t\trole: Zookeeper\n
+       username: Dr. Ian Malcom\t\tpassword: pass2\t\trole: Admin"""
     user = auth.authenticate_user(login_data.username, login_data.password)
     if not user:
         raise HTTPException(401, f"Incorrect username or password")

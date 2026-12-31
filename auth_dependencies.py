@@ -22,6 +22,6 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(bearer_
 
 
 def get_admin_user(user = Depends(get_current_user)):
-    if user["uRole"] != "admin": # Check if the user is an admin
+    if user["uRole"] != "Admin": # Check if the user is an admin
         raise HTTPException(403, detail="Admin privileges required")
     return user
